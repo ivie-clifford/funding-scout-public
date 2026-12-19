@@ -1,0 +1,89 @@
+{
+  "named_programme_research": {
+    "prompt": "Find the official application page and eligibility requirements for develoPPP Ventures in Kenya."
+  },
+  "kenya_grants_only": {
+    "prompt": "Find grants only for an early-revenue agritech business operating in Kenya.",
+    "results": [
+      {
+        "title": "IIM Lucknow Enterprise Acceleration Programme",
+        "url": "https://enterprise.example.in/programmes/acceleration",
+        "content": "An accelerator programme for founders. Applicants must be based in India."
+      },
+      {
+        "title": "US Agriculture Innovation Grant",
+        "url": "https://agriculture.example.gov/grants/innovation",
+        "content": "A grant for agricultural research. Businesses must be based in the United States."
+      },
+      {
+        "title": "Example Kenya Foundation Agritech Grant",
+        "url": "https://examplekenyafoundation.org/grants/agritech",
+        "content": "Applications are open for agritech businesses operating in Kenya."
+      }
+    ]
+  },
+  "us_saas_equity": {
+    "prompt": "We are a revenue-generating US-based SaaS company seeking equity funding. Exclude grants, loans and accelerators.",
+    "initial": [
+      {
+        "title": "SaaS investors directory",
+        "url": "https://capitaldirectory.example/directory/saas",
+        "content": "A list of investors, grants and debt providers for software companies."
+      }
+    ],
+    "followup": [
+      {
+        "title": "Example Ventures Investment Criteria",
+        "url": "https://exampleventures.org/investments/criteria",
+        "content": "We invest equity in revenue-generating software companies. Our portfolio guide compares equity and debt financing."
+      }
+    ]
+  },
+  "equity_free": {
+    "prompt": "Find equity-free funding for a women-led growth business operating in South Africa.",
+    "results": [
+      {
+        "title": "Example Foundation Non-Equity Programme",
+        "url": "https://examplefoundation.org/programmes/women-led",
+        "content": "Applications are open for non-equity support for women-led businesses."
+      }
+    ]
+  },
+  "explicit_exclusions": {
+    "prompt": "Find equity-free grants for a seed-stage agritech business in Kenya. Exclude loans and equity investment.",
+    "results": [
+      {
+        "title": "Example Foundation Equity-Free Agritech Grant",
+        "url": "https://examplefoundation.org/grants/agritech",
+        "content": "Applications are open for equity-free grant support for agritech businesses."
+      },
+      {
+        "title": "Example Bank Agribusiness Loan",
+        "url": "https://examplebank.org/loans/agriculture",
+        "content": "Debt financing and credit facilities for agribusiness."
+      }
+    ]
+  },
+  "weak_initial_sources": {
+    "prompt": "Find grants for an agritech business in Kenya.",
+    "initial": [
+      {
+        "title": "Example Food Challenge via Funding Directory",
+        "url": "https://fundingdirectory.example/listing/example-food",
+        "content": "The Example Food Challenge supports agritech businesses."
+      },
+      {
+        "title": "Example Food Challenge applications closed",
+        "url": "https://examplefood.org/programmes/challenge",
+        "content": "Applications are closed for this programme."
+      }
+    ],
+    "followup": [
+      {
+        "title": "Example Food Foundation Challenge",
+        "url": "https://examplefood.org/apply/challenge",
+        "content": "Applications are now open. Apply by 30 June 2027."
+      }
+    ]
+  }
+}

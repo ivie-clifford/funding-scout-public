@@ -1,0 +1,19 @@
+{
+  "operating_countries": ["Ghana"],
+  "sector": "B2B fintech software",
+  "stage": "working product with early revenue",
+  "traction": "20 paying businesses",
+  "funding_target": {
+    "value": "500000",
+    "currency": "USD"
+  },
+  "funding_use": "regional expansion",
+  "preferred_instruments": ["equity", "grant", "debt", "blended_finance"],
+  "excluded_instruments": [],
+  "constraints": {
+    "annual_revenue": null,
+    "matching_funds": null,
+    "repayment_capacity": null,
+    "collateral_available": null
+  }
+}

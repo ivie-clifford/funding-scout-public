@@ -1,0 +1,41 @@
+{
+  "fixture_kind": "sanitized_live_replay",
+  "source_commit": "1edf218c4070386657316369653bd6460743f315",
+  "limitations": "Selected M2C planning, discovery and evidence features only; credentials, request identifiers and provider payloads are excluded.",
+  "profile": {
+    "operating_countries": ["Ghana"],
+    "sector": "B2B fintech software",
+    "stage": "seed",
+    "funding_target": {"value": "500000", "currency": "USD"},
+    "funding_use": "regional expansion and product development",
+    "preferred_instruments": ["equity", "grant", "debt", "blended_finance"]
+  },
+  "model_plan": {
+    "lanes": [
+      {"lane_id": "equity", "purpose": "investor discovery", "query": "venture capital firms Ghana", "instruments": ["equity"]},
+      {"lane_id": "grant", "purpose": "grant calls", "query": "financial inclusion grants Ghana", "instruments": ["grant"]},
+      {"lane_id": "debt", "purpose": "loans", "query": "small business loans Ghana no collateral revenue based lending", "instruments": ["debt"]},
+      {"lane_id": "blend", "purpose": "facilities", "query": "blended finance Ghana", "instruments": ["blended_finance"]}
+    ]
+  },
+  "initial_results": {
+    "venture capital firms Ghana": [
+      {"title": "14 Seed VCs and Investors", "url": "https://directory.example/investors/seed", "content": "Investor directory with websites and check sizes"},
+      {"title": "Funding discussion video", "url": "https://www.youtube.com/watch?v=resource123&utm_source=replay", "content": "Video navigation"}
+    ],
+    "financial inclusion grants Ghana": [],
+    "small business loans Ghana no collateral revenue based lending": [
+      {"title": "Financing programme reported by local press", "url": "https://news.example/articles/finance-programme", "content": "Article identifies a named bank programme"}
+    ],
+    "blended finance Ghana": []
+  },
+  "pages": {
+    "https://directory.example/investors/seed": "Investor One | fintech | seed | USD 250k-1m | [Investor One website](https://investor-one.example/investment-thesis)",
+    "https://news.example/articles/finance-programme": "Source: Example Bank. The Example Growth Finance Programme supports business expansion."
+  },
+  "prior_analysis_failure": {
+    "reported_completion_tokens": 0,
+    "diagnostic": "analysis_failed",
+    "root_cause": "not recoverable from the original output"
+  }
+}

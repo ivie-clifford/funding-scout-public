@@ -1,0 +1,35 @@
+{
+  "schema_version": "funding-scout.quick-scout.v1",
+  "status": "completed",
+  "result_kind": "funding_results",
+  "message": "Here's what I found: one possible funding opportunity. The linked page looks provider-owned, but confirm the live window and requirements before applying.",
+  "progress": [
+    {"sequence": 1, "stage": "accepted", "status": "completed", "message": "Quick Scout request accepted."},
+    {"sequence": 2, "stage": "discovery", "status": "running", "message": "Searching bounded funding sources."},
+    {"sequence": 3, "stage": "completed", "status": "completed", "message": "Returned bounded sources with uncertainty preserved."}
+  ],
+  "results": {
+    "candidates": [
+      {
+        "title": "Example Climate Fund applications",
+        "url": "https://example.org/apply/climate-fund?round=2027",
+        "source_type": "official_candidate",
+        "source_authority": "provider_owned_likely",
+        "availability": "potentially_actionable",
+        "relevance_score": 28,
+        "relevance_summary": "The title or search excerpt matches climate, Kenya and grants.",
+        "evidence_notes": ["Eligibility — Eligible applicants must operate in Africa."],
+        "named_signal": "Example Climate Fund applications"
+      }
+    ],
+    "monitoring_leads": [],
+    "research_pointers": []
+  },
+  "next_steps": [
+    "Find or confirm the official provider page for any lead you want to pursue.",
+    "Check the live funding window and mandatory requirements against your business before applying."
+  ],
+  "context": {"accepted_user_turns": 2, "client_must_resubmit_context": true},
+  "failure": null,
+  "usage": {"search_calls": 2, "max_search_calls": 2, "mocked": true}
+}

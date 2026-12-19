@@ -1,0 +1,35 @@
+{
+  "schema_version": "funding-scout.quick-scout.v1",
+  "status": "partial",
+  "result_kind": "funding_results",
+  "message": "Here's one source worth exploring. The follow-up search did not complete, so the official provider page, current availability and eligibility remain unconfirmed.",
+  "progress": [
+    {"sequence": 1, "stage": "accepted", "status": "completed", "message": "Quick Scout request accepted."},
+    {"sequence": 2, "stage": "discovery", "status": "running", "message": "Searching bounded funding sources."},
+    {"sequence": 3, "stage": "completed", "status": "partial", "message": "Returned bounded sources with uncertainty preserved."}
+  ],
+  "results": {
+    "candidates": [],
+    "monitoring_leads": [],
+    "research_pointers": [
+      {
+        "title": "Example Climate Fund report",
+        "url": "https://news.example.org/article/example-climate-fund",
+        "source_type": "secondary_report",
+        "source_authority": "informational",
+        "availability": "unknown",
+        "relevance_score": 18,
+        "relevance_summary": "The title or search excerpt matches climate and funding.",
+        "evidence_notes": [],
+        "named_signal": "Example Climate Fund report"
+      }
+    ]
+  },
+  "next_steps": [
+    "Find or confirm the official provider page for any lead you want to pursue.",
+    "Check the live funding window and mandatory requirements against your business before applying."
+  ],
+  "context": {"accepted_user_turns": 1, "client_must_resubmit_context": true},
+  "failure": {"code": "followup_unavailable"},
+  "usage": {"search_calls": 2, "max_search_calls": 2, "mocked": true}
+}

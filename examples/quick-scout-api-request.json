@@ -1,0 +1,13 @@
+{
+  "message": "We are early-revenue and want grants only.",
+  "conversation": [
+    {
+      "role": "user",
+      "content": "Find funding for my agritech business in Kenya."
+    },
+    {
+      "role": "assistant",
+      "content": "Please add your stage and funding preference."
+    }
+  ]
+}

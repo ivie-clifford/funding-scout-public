@@ -1,0 +1,41 @@
+{
+  "fixture_kind": "synthetic_positive_control",
+  "verification": "Expected evidence and outcomes were specified independently of model output. This fixture tests mechanics, not current real-world availability.",
+  "profile": {
+    "operating_countries": ["Exampleland"],
+    "sector": "B2B software",
+    "stage": "early revenue",
+    "traction": "12 paying customers",
+    "funding_target": {"value": "500000", "currency": "USD"},
+    "funding_use": "regional expansion",
+    "preferred_instruments": ["debt"]
+  },
+  "query": "Exampleland B2B software business loan financing product borrower criteria contact",
+  "source": {
+    "title": "Growth financing product",
+    "url": "https://capital-provider.example/financing/growth-loan",
+    "raw_content": "![logo](data:image/svg+xml,ignored)\n# Growth financing\nWe provide growth loans from **US$500,000** to qualifying businesses.\nContact our investment team at any time to discuss financing.\nBorrowers must demonstrate repayment capacity.\n\n## Related posts\nUnrelated award story."
+  },
+  "analysis": {
+    "leads": [
+      {
+        "title": "Growth financing",
+        "instrument": "debt",
+        "claims": [
+          {"claim_id": "route", "kind": "engagement_route", "value": "Contact the investment team", "quote": "Contact our investment team at any time to discuss financing."},
+          {"claim_id": "rolling", "kind": "availability", "value": "rolling_engagement", "quote": "Contact our investment team at any time to discuss financing."},
+          {"claim_id": "amount", "kind": "funding_amount", "value": {"value": "500000", "currency": "USD"}, "quote": "We provide growth loans from US$500,000 to qualifying businesses."},
+          {"claim_id": "constraint", "kind": "financing_constraint", "value": "Repayment capacity required", "quote": "Borrowers must demonstrate repayment capacity."},
+          {"claim_id": "unsupported", "kind": "availability", "value": "page_says_open", "quote": "Applications close next Friday."}
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "source_url": "https://capital-provider.example/financing/growth-loan",
+    "page_role": "financing_product",
+    "authority_status": "human_attested_official",
+    "accepted_claim_ids": ["route", "rolling", "amount", "constraint"],
+    "rejected_claim_reason": "quote_mismatch"
+  }
+}

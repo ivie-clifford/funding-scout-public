@@ -1,0 +1,15 @@
+{
+  "schema_version": "funding-scout.quick-scout.v1",
+  "status": "needs_clarification",
+  "result_kind": "clarification",
+  "message": "I can search once I have the consequential missing business context.",
+  "progress": [
+    {"sequence": 1, "stage": "accepted", "status": "completed", "message": "Quick Scout request accepted."},
+    {"sequence": 2, "stage": "clarification", "status": "required", "message": "More founder context is required."}
+  ],
+  "results": {"candidates": [], "monitoring_leads": [], "research_pointers": []},
+  "next_steps": [],
+  "context": {"accepted_user_turns": 1, "client_must_resubmit_context": true},
+  "failure": null,
+  "usage": {"search_calls": 0, "max_search_calls": 2, "mocked": true}
+}
