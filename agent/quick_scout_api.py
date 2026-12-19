@@ -20,7 +20,7 @@ _previous_library_mode = os.environ.get("FUNDING_SCOUT_QUICK_SCOUT_LIBRARY_MODE"
 os.environ["FUNDING_SCOUT_QUICK_SCOUT_LIBRARY_MODE"] = "1"
 try:
     from .agent_direct_chat import (
-        _ask_reader, _read_with_backup, _facts_from_rules, _facts_intent, _facts_line, _empty_facts, _rank, _reader_on, _rules_first, _understand,
+        _ask_reader, _read_with_backup, _facts_from_rules, _facts_intent, _facts_line, _empty_facts, _rank, _reader_on, _rules_first, _understand, _work_done,
         _FUNDERS_CHECKED, _INSTRUMENTS, _LANE_TIMEOUT, _READ_FULL_PAGES, _RESTATE_SENTENCE, _TAVILY_RESULTS_PER_CALL,
         _bare_host, _current_note, _funder_matches, _matches_text, _named_funder, _only_useful_leads,
         _bounded_search_query, _clean_text, _current_wording, _effective_exclusions,
@@ -30,7 +30,7 @@ try:
     )
 except ImportError:  # Direct module execution used by the existing test layout.
     from agent_direct_chat import (  # type: ignore
-        _ask_reader, _read_with_backup, _facts_from_rules, _facts_intent, _facts_line, _empty_facts, _rank, _reader_on, _rules_first, _understand,
+        _ask_reader, _read_with_backup, _facts_from_rules, _facts_intent, _facts_line, _empty_facts, _rank, _reader_on, _rules_first, _understand, _work_done,
         _FUNDERS_CHECKED, _INSTRUMENTS, _LANE_TIMEOUT, _READ_FULL_PAGES, _RESTATE_SENTENCE, _TAVILY_RESULTS_PER_CALL,
         _bare_host, _current_note, _funder_matches, _matches_text, _named_funder, _only_useful_leads,
         _bounded_search_query, _clean_text, _current_wording, _effective_exclusions,
@@ -381,6 +381,8 @@ class QuickScoutService:
         events.append(_progress(2, "discovery", "running", "Searching bounded funding sources."))
         diagnostics: list[str] = []
         assessment: dict[str, Any] = {}
+        found: list[Any] = []
+        search_started = time.monotonic()
         # The same checked list the chat agent uses; it needs no search.
         named = _named_funder(query)
         matches = [named] if named else _funder_matches(query, geography, intent)
@@ -414,6 +416,7 @@ class QuickScoutService:
             diagnostics.append(
                 f"search completed elapsed={time.monotonic() - started:.2f}s"
             )
+            found.extend(results or [])
             return results
 
         try:
@@ -440,14 +443,17 @@ class QuickScoutService:
             )
 
         partial = any("follow-up unavailable" in diagnostic for diagnostic in diagnostics)
+        # The same measured line as in chat, in plain text. Counted before checked funders are added.
+        work = _work_done(found, assessment, search_started, False).replace("*", "").replace("🔎 ", "")
         if matches or facts:
             combine()
         if matches:
             text = text.replace("I didn't find a useful source in this search.", "The live search found nothing reliable to add.")
             text = text.replace(" That does not mean no suitable funding exists.", "")
             text = text.replace("\nI could not confirm a current funding opportunity from these sources.", "")
-            text = intro + "\n\n" + text
-        text = looking + text
+            work = f"{work} {intro}"
+        # One opening paragraph: the website shows the first paragraph as its summary.
+        text = f"{looking.strip().rstrip('.') + '. ' if looking else ''}{work}\n\n{text}"
         result_count = sum(len(assessment.get(key, [])) for key in (
             "candidates", "monitoring_leads", "research_pointers"
         ))

@@ -71,7 +71,7 @@ Each score is from one run, and live search changes daily, so these are not guar
 
 ### Offline tests
 
-616 automated tests use mocked models and searches, and invented web pages. They show that the code behaves as designed. They do not show that live funding results are good.
+617 automated tests use mocked models and searches, and invented web pages. They show that the code behaves as designed. They do not show that live funding results are good.
 
 ## Known limitations
 
@@ -80,7 +80,7 @@ Each score is from one run, and live search changes daily, so these are not guar
 - The checked list covers Africa only. Elsewhere, results come from live search alone.
 - Results from other websites can be thin, and some official pages are missed.
 - The same message can be read slightly differently between runs.
-- The website still runs the V5 matching rules. Deep Research and the website's interactive demos are simulated.
+- Deep Research and the website's interactive demos are simulated.
 
 ## Privacy
 

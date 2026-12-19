@@ -198,6 +198,13 @@ class QuickScoutApiTests(unittest.TestCase):
 
 
 
+class WorkLineTests(unittest.TestCase):
+    def test_reply_says_how_long_the_search_took_and_what_it_checked(self):
+        result = QuickScoutApiAdapter(provider_factory([[], []], [])).execute(
+            {"message": "Find working capital for my growing business in Nigeria"})
+        self.assertRegex(result["message"], r"^Searched for \d+\.\ds: checked 0 search results, kept 0 leads\. \d of these are from my checked list")
+
+
 class SharedUsageGuardTests(unittest.TestCase):
     def setUp(self):
         route = Path(__file__).resolve().parents[1] / "api" / "quick-scout.py"
@@ -257,7 +264,7 @@ class SharedUsageGuardTests(unittest.TestCase):
             self.assertTrue(guard.allow("client"))
             self.assertEqual(post.call_args.kwargs["json"][2:], ["1", "funding-scout:ip:client:24", "10", "3600"])
             self.assertTrue(guard.allow_search())
-            self.assertEqual(post.call_args.kwargs["json"][2:], ["1", "funding-scout:daily:1", "100", "86400"])
+            self.assertEqual(post.call_args.kwargs["json"][2:], ["1", "funding-scout:daily:1", "200", "86400"])
             post.return_value.json.return_value = {"result": 0}
             self.assertFalse(guard.allow_search())
             post.return_value.json.return_value = {"result": True}

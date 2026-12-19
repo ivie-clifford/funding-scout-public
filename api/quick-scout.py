@@ -80,7 +80,7 @@ class SharedUsageGuard:
         return self.reserve("funding-scout:ip:" + client_key + ":" + str(int(time.time()) // 3600), 10, 3600)
 
     def allow_search(self) -> bool:
-        return self.reserve("funding-scout:daily:" + str(int(time.time()) // 86400), 100, 86400)
+        return self.reserve("funding-scout:daily:" + str(int(time.time()) // 86400), 200, 86400)
 
 
     def allow_read(self) -> bool:

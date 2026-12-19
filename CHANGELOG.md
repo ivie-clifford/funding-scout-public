@@ -13,7 +13,7 @@ How Funding Scout evolved over one week. **Live** means tested on the hosted age
 **Live:** 8 of 8 on the original question set. 17 of 18 on a harder set, up from 14 for V5. That set ran on the build just before release; the one miss was fixed and confirmed live, but the full set was not repeated.
 **Offline:** 619 tests passed on the release build.
 
-The website still runs the V5 rules. AI reading is built for it but not switched on.
+**Website:** the same reading, matching and ranking went live later the same day, with search time and counts shown above the results. Four live checks passed: a message full of typos, a French request, a corrected country with grants only, and a plain loan request.
 
 ## V5: a checked funder list (December 18, 2026)
 
@@ -52,5 +52,4 @@ The website still runs the V5 rules. AI reading is built for it but not switched
 
 ## In development, not released
 
-- AI reading on the website.
 - Deep Research: a cited funding brief from a full founder profile. Tested offline only.
