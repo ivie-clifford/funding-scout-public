@@ -1,4 +1,4 @@
-# FUNDING SCOUT BUILD: 2026-12-19 U8
+# FUNDING SCOUT BUILD: 2026-12-19 U9
 """Funding Scout: the Agentverse agent behind @funding-scout on ASI:One.
 
 Hosted on Agentverse, which manages startup, so there is no agent.run() here.
@@ -45,7 +45,7 @@ else:
 agent = None if _LIBRARY_MODE else Agent()
 chat_proto = None if _LIBRARY_MODE else Protocol(spec=chat_protocol_spec)
 
-_BUILD = "2026-12-19 U8"  # Keep in step with line 1; shows in the logs which file is loaded.
+_BUILD = "2026-12-19 U9"  # Keep in step with line 1; shows in the logs which file is loaded.
 MAX_QUERY_LENGTH = 240
 _TAVILY_RESULTS_PER_CALL = 10
 _DISPLAY_RESULT_LIMIT = 5
@@ -2208,7 +2208,12 @@ def _check_reading(reading, messages, earlier=None, stateless=False):
         facts["wanted"] = sorted((only or wanted) - refused)
         facts["only"] = sorted(only - refused)
     facts["must_pay"] = bool(earlier["must_pay"] or (item("programme_must_pay").get("value") is True and said(item("programme_must_pay"))))
-    facts["needs"] = sorted(set(earlier["needs"]) | kinds("needs", _NEED_WORDS))
+    # Both are terms of art, so the founder's own words settle them even if the model leaves them out.
+    sells = _bare_words(activity.get("quote"))
+    named = {need for need in ("working_capital", "patient_capital") if _NEED_WORDS[need] not in sells
+             and re.search(rf"(?<!\w){_NEED_WORDS[need]}(?!\w)", everything)
+             and not re.search(rf"\b(?:no|not|don t|dont|without|never)\b(?: \w+){{0,3}} {_NEED_WORDS[need]}\b", everything)}
+    facts["needs"] = sorted(set(earlier["needs"]) | kinds("needs", _NEED_WORDS) | named)
 
     def number(name, key, most):
         entry = item(name)
@@ -2492,7 +2497,7 @@ def _outside_focus(funder: str, query: str, geography: str = "") -> bool:
 #   capital: grant loan equity guarantee, plus "working" (working capital) and "patient"
 #   places:  comma-separated countries, "Africa" or "Sub-Saharan Africa"; "not X" excludes one
 #   stages:  pre, early, growth    focus: a key of _FOCUS_WORDS, or "" for any business
-#   for whom: women or youth when only they qualify    size: "large" when the smallest deal is about $1 million
+#   for whom: women or youth when only they qualify    size: "large" when the smallest deal is about $1 million, "big" when a lender's is about $200,000
 _FUNDERS_CHECKED = "December 18, 2026"
 _FUNDERS = (
     ("Kenya Industrial Estates", "https://kie.co.ke/index.php", "loan working", "Kenya", "early growth", "making", "", "",
@@ -2591,13 +2596,13 @@ _FUNDERS = (
      "Business loans plus hands-on support for small and growing companies.", "The country list is from its website, so ask whether it's lending in yours now."),
     ("4G Capital", "https://www.4g-capital.com/", "loan working", "Kenya, Uganda", "early growth", "", "", "",
      "Small working capital loans and training for micro and small businesses.", ""),
-    ("Sabou Capital", "https://saboucapital.com/about-us/", "loan working", "West Africa, Central Africa", "growth", "sabou", "", "",
+    ("Sabou Capital", "https://saboucapital.com/about-us/", "loan working", "West Africa, Central Africa", "growth", "sabou", "", "big",
      "Loans and working capital of $300,000 to $2 million for growing companies in energy, health, farming, fintech and logistics.", ""),
-    ("Clean Energy Local Currency Fund", "https://cleanenergyfund.ng/", "loan", "Nigeria", "growth", "climate", "", "",
+    ("Clean Energy Local Currency Fund", "https://cleanenergyfund.ng/", "loan", "Nigeria", "growth", "climate", "", "big",
      "Naira finance of ₦300 million to ₦3 billion for energy access, clean cooking, agro-processing and transport.", "The funder's site doesn't state a stage, so ask before applying."),
     ("Africa Go Green Fund", "https://agg-fund.com/", "loan guarantee", "Africa", "growth", "climate", "", "large",
      "Loans and guarantees of up to $18 million for renewable energy, energy efficiency and green transport.", "The funder's site doesn't state a stage, so ask before applying."),
-    ("Fluxis Capital", "https://www.fluxiscapital.com/", "loan working", "Africa", "growth", "tech", "", "",
+    ("Fluxis Capital", "https://www.fluxiscapital.com/", "loan working", "Africa", "growth", "tech", "", "big",
      "Loans of $500,000 to $5 million for technology companies, including working capital of up to $1.5 million.", "You need revenue and existing institutional investors."),
     ("Africa's Business Heroes", "https://africabusinessheroes.org/", "grant", "Africa", "early growth", "", "", "",
      "A yearly prize competition that shares $1.5 million among its finalists, with up to $300,000 for the winner.", "Check whether this year's round is open."),
@@ -2739,14 +2744,17 @@ def _reach(places: str, geography: str, countries=()) -> int:
 _TRADITIONAL = frozenset({"food", "retail", "hospitality", "services", "construction", "creative", "tourism"})
 
 
-def _leaning(kinds, intent) -> int:
-    """Lenders suit stock, equipment and small local firms; venture investors rarely do."""
+def _leaning(kinds, intent, size="") -> int:
+    """Lenders suit stock, equipment and small local firms; venture investors and very large loans rarely do."""
     intent = intent or {}
     kinds, asked = set(kinds), set(intent.get("types") or ())
     score = 0
     if intent.get("needs", set()) & {"working_capital", "equipment"}:
         score += 2 * ("loan" in kinds) - 3 * ("loan" not in kinds and not kinds & asked)
-    local = intent.get("sector") in _TRADITIONAL and not re.search(_FOCUS_WORDS["tech"], str(intent.get("activity") or ""), re.I)
+    everyday = not re.search(_FOCUS_WORDS["tech"], str(intent.get("activity") or ""), re.I)
+    local = intent.get("sector") in _TRADITIONAL and everyday
+    if size == "big" and (local or intent.get("sector") == "agriculture" and everyday) and (intent.get("amount") or 0) < 100_000:
+        score -= 6  # Their smallest loan is far more than most shops, farms and kitchens need.
     if local and "equity" not in asked and "equity" in kinds and not kinds & {"loan", "grant"}:
         score -= 4
     return score
@@ -2791,7 +2799,7 @@ def _funder_matches(query: str, geography: str, intent, limit: int = 3) -> list:
                  + 3 * (working and "working" in kinds) + 3 * (patient and "patient" in kinds)
                  - 2 * (size == "large") * (stages != {"growth"}) - 3 * note.startswith("Closed now")
                  - 2 * note.startswith("The funder's site doesn't state a stage")
-                 - 3 * bool(kinds & left_out) + _leaning(kinds, intent))
+                 - 3 * bool(kinds & left_out) + _leaning(kinds, intent, size))
         pool.append((-score, order, kinds & wanted, row))
     chosen, covered = [], set()
     while pool and len(chosen) < limit:
@@ -5207,6 +5215,7 @@ def _normalized_geography(value: str) -> str:
     value = "".join(mark for mark in unicodedata.normalize("NFKD", value) if not unicodedata.combining(mark))
     text = re.sub(r"[^a-z]+", " ", value.casefold()).strip()
     text = re.sub(r"\bcote d ivoire\b", "ivory coast", text)
+    text = text.replace("cape verde", "cabo verde")
     aliases = {
         "u s": "united states", "us": "united states", "usa": "united states",
         "united states of america": "united states",
@@ -5216,6 +5225,23 @@ def _normalized_geography(value: str) -> str:
     return aliases.get(text, text)
 
 
+def _titled_for_another_country(title: str, requested: str) -> bool:
+    """A programme titled for one African country is for that country, even when
+    its funder has Africa in its name or works in several."""
+    target = _normalized_geography(_known_country(requested))
+    if not target or not any(target in map(_normalized_geography, names.split("|")) for names in _AFRICAN_REGIONS.values()):
+        return False  # A region or a country elsewhere: the wider rules decide.
+    name = _normalized_geography(title)
+    if re.search(rf"\b{re.escape(target)}\b", name):
+        return False
+    if re.search(r"\b(?:african?|sub saharan|global|worldwide|international|regional|countries|multi country)\b", name.replace("south africa", " ").replace("central african republic", " ")):
+        return False
+    return any(
+        re.search(rf"\b{re.escape(place)}\b(?! (?:s|delta|state|aid|embassy|agency|government|development)\b)", name)
+        for names in _AFRICAN_REGIONS.values() for place in map(_normalized_geography, names.split("|"))
+        if _known_country(place) != _known_country(requested))
+
+
 def _geography_conflicts(title: str, content: str, requested: str) -> bool:
     """Reject only an explicit source-side location restriction that conflicts."""
     target = _normalized_geography(requested)
@@ -5223,6 +5249,9 @@ def _geography_conflicts(title: str, content: str, requested: str) -> bool:
         return False
     source = re.sub(r"\s+", " ", f"{title} {content[:600]}").strip()
     normalized_source = _normalized_geography(source)
+    if _titled_for_another_country(title, requested) and not re.search(
+            rf"\b(?:open to|eligible|available|applicants?|businesses|companies|startups|founders|entrepreneurs)\b[^.]*\b{re.escape(target)}\b", normalized_source):
+        return True
     if re.search(rf"\b{re.escape(target)}\b", normalized_source):
         return False
     restriction_patterns = (
@@ -5831,7 +5860,7 @@ def _checked_item(row, query, geography, intent) -> dict:
     score = (2 * (reach > 1) + (reach == 1) + 2 * bool(set(kinds) & (wanted or set(_INSTRUMENTS))) + 2 * sector + 2
              + bool(closes) + bool(people) - (size == "large")
              - ("site doesn't state a stage" in note) - ("older page" in note) - ("Check whether" in note))
-    score += _leaning(kinds, intent)
+    score += _leaning(kinds, intent, size)
     if "pre" not in _founder_stages(query):
         score += "pre" not in stages.split()
     if _pressed(intent):

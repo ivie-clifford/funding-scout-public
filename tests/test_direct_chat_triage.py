@@ -33,7 +33,7 @@ NAMES = {"search_query", "_normalize_flexible_preferences", "named_signal", "off
          "preparation_task_request", "clarification_reply", "_has_activity", "_fix_generic_typos", "_named_funder", "_distinct_funder_names", "_named_funder_text", "_current_note",
          "_bare_host", "_covers", "_work_done", "_only_useful_leads", "_radar_line",
          "_has_stage_or_revenue", "_has_funding_preference", "equity_free_preference",
-         "requested_geography", "_fact", "_quoted", "_rank", "_checked_item", "_live_item", "_short_answer", "_closing_notes", "_item_lines", "_timing_note", "_pressed", "_whole", "_future_date", "_next_step", "_same_programme", "_reach", "_bare_words", "_plain_country", "_normalized_geography", "_geography_conflicts"}
+         "requested_geography", "_fact", "_quoted", "_rank", "_checked_item", "_live_item", "_short_answer", "_closing_notes", "_item_lines", "_timing_note", "_pressed", "_whole", "_future_date", "_next_step", "_same_programme", "_reach", "_bare_words", "_plain_country", "_normalized_geography", "_geography_conflicts", "_titled_for_another_country", "_known_country", "_country_answer"}
 # Select only pure helpers and deterministic classification constants.
 NODES = [
     node for node in TREE.body
@@ -772,6 +772,26 @@ class SearchPathTests(unittest.TestCase):
         self.assertEqual([lead["title"] for lead in leads], [
             "Example Kenya Foundation Agritech Grant"
         ])
+
+    def test_a_title_for_one_country_beats_a_funder_with_africa_in_its_name(self):
+        scope, _ = self.build_scope([])
+        conflicts = scope["_geography_conflicts"]
+        for title, content, place in (
+            ("growth nigeria sme window round 2", "Africa Example Challenge Fund. For SMEs in Kano.", "Kenya"),
+            ("South Africa SME Fund", "Example fund.", "Kenya"),
+            ("Ghana Growth Fund", "We also work in Kenya and Uganda.", "Kenya"),
+        ):
+            self.assertTrue(conflicts(title, content, place), title)
+        for title, content, place in (
+            ("Nigeria and Kenya Agritech Fund", "Example.", "Kenya"),
+            ("Africa Fund, Nigeria hub", "Example.", "Kenya"),
+            ("Fund launches in Nigeria", "Open to companies in Kenya and Nigeria.", "Kenya"),
+            ("Nigeria Fund", "Africa.", "West Africa"),
+            ("Niger Delta grant", "Open in Africa.", "Nigeria"),
+            ("DRC grant", "Example.", "Democratic Republic of the Congo"),
+            ("Cape Verde fund", "Example.", "Cabo Verde"),
+        ):
+            self.assertFalse(conflicts(title, content, place), title)
 
     def test_geography_filter_requires_explicit_conflicting_restriction(self):
         scope, _ = self.build_scope([])

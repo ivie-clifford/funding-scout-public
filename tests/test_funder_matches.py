@@ -28,7 +28,7 @@ class ListTests(unittest.TestCase):
                 for place in places.casefold().split(", "):
                     self.assertIn(place.removeprefix("not "), countries)
                 self.assertIn(focus, {"", *scout._FOCUS_WORDS})
-                self.assertIn((people, size), {(p, s) for p in ("", "women", "youth") for s in ("", "large")})
+                self.assertIn((people, size), {(p, s) for p in ("", "women", "youth") for s in ("", "big", "large")})
                 self.assertTrue(offer.endswith("."))
                 self.assertNotIn("@", offer + note)  # No personal contact details.
         self.assertEqual(len({row[0] for row in scout._FUNDERS}), len(scout._FUNDERS))

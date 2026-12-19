@@ -130,6 +130,15 @@ class CheckTests(unittest.TestCase):
         self.assertFalse(scout._unpack({**form, "need_words": "building freezers"}).get("needs"))
         self.assertEqual(scout._unpack({**form, "need_words": "a new press"})["needs"], [{"kind": "equipment", "quote": "a new press"}])
 
+    def test_named_kinds_of_capital_survive_a_reading_that_drops_them(self):
+        first = "Find working capital for my growing business in Nigeria"
+        facts = check([first, "sell fish"], place=("Nigeria", "Nigeria"), activity=("fish sales", "sell fish"))[0]
+        self.assertEqual(facts["needs"], ["working_capital"])
+        self.assertEqual(scout._facts_line(facts), "Nigeria · fish sales · any kind of funding · for working capital")
+        self.assertEqual(check(["I run a shop and want patient capital"])[0]["needs"], ["patient_capital"])
+        self.assertEqual(check(["I run a shop. I don't need working capital"])[0]["needs"], [])
+        self.assertEqual(check(["We offer working capital to shops"], activity=("lending", "offer working capital to shops"))[0]["needs"], [])
+
     def test_the_request_text_matches_the_facts(self):
         facts = {**scout._empty_facts(), "place": "Ivory Coast", "activity": "boda rentals", "sector": "mobility", "stage": "pre_revenue",
                  "wanted": ["grant", "loan"], "ruled_out": ["equity"], "founders": "women", "needs": ["working_capital"], "amount": 75000}
@@ -393,6 +402,16 @@ class RankingTests(pages.PageCase):
         results = self.rank([], [self.lead("What Is An Accelerator", **doubt), self.lead("Thin Capital", funder="Thin Capital", **doubt)])
         self.assertEqual([item["name"] for item in results["top"]], ["Thin Capital"])
         self.assertEqual(results["top"][0]["next"], "Contact them to confirm what they fund")
+
+    def test_very_large_lenders_follow_for_everyday_trades_only(self):
+        def names(**facts):
+            facts = {**scout._empty_facts(), "place": "Nigeria", "stage": "revenue", "needs": ["working_capital"], **facts}
+            query, intent = scout._facts_request(facts), scout._facts_intent(facts)
+            ranked = scout._rank(scout._funder_matches(query, "Nigeria", intent), {}, query, "Nigeria", intent)
+            return [item["name"] for item in ranked["top"]]
+        big = {row[0] for row in scout._FUNDERS if row[7] == "big"}
+        self.assertFalse(big & set(names(activity="fish selling", sector="food")[:2]))
+        self.assertIn(names(activity="payments app", sector="finance")[0], big)
 
     def test_small_or_urgent_needs_lead_with_lenders(self):
         intent = {"types": set(), "strict": False, "exclusions": set(), "countries": [], "amount": 9000, "days": 21}

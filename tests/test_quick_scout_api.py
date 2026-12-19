@@ -264,7 +264,7 @@ class SharedUsageGuardTests(unittest.TestCase):
             self.assertTrue(guard.allow("client"))
             self.assertEqual(post.call_args.kwargs["json"][2:], ["1", "funding-scout:ip:client:24", "10", "3600"])
             self.assertTrue(guard.allow_search())
-            self.assertEqual(post.call_args.kwargs["json"][2:], ["1", "funding-scout:daily:1", "200", "86400"])
+            self.assertEqual(post.call_args.kwargs["json"][2:], ["1", "funding-scout:daily:1", "40", "86400"])
             post.return_value.json.return_value = {"result": 0}
             self.assertFalse(guard.allow_search())
             post.return_value.json.return_value = {"result": True}
